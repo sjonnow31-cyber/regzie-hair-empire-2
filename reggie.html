@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regzie Hair Empire | Luxury Hair & Styling</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #050505;
+            --bg-alt: #0f0f0f;
+            --fg: #F3EFE8;
+            --fg-muted: #a8a29e;
+            --accent: #C5A059;
+            --accent-light: #E5C88E;
+            --rose-gold: #B76E79;
+            --card: #1A1A1A;
+            --border: rgba(197, 160, 89, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Playfair Display', serif; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+        /* --- CINEMATIC ENTRY SCREEN --- */
+        #entry-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            /* Clip-path for the reveal animation */
+            clip-path: circle(150% at 50% 50%);
+            transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        #entry-screen.exit {
+            clip-path: circle(0% at 50% 100%);
+            pointer-events: none;
+        }
+
+        /* Luxury Shimmer Effect for Title */
+        .shimmer-luxury {
+            background: linear-gradient(90deg, var(--accent), var(--fg), var(--rose-gold), var(--accent));
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 6s ease infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+
+        /* Entry Animations */
+        .entry-reveal {
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(20px);
+            animation: revealBlur 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        .entry-reveal-1 { animation-delay: 0.3s; }
+        .entry-reveal-2 { animation-delay: 0.8s; }
+        .entry-reveal-3 { animation-delay: 1.3s; }
+        .entry-reveal-4 { animation-delay: 1.8s; }
+
+        @keyframes revealBlur {
+            to { opacity: 1; filter: blur(0); transform: translateY(0); }
+        }
+
+        /* Gold Line Draw */
+        .gold-line {
+            width: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--accent), transparent);
+            animation: drawLine 1.5s ease forwards;
+            animation-delay: 1.2s;
+        }
+        @keyframes drawLine { to { width: 150px; } }
+
+        /* Entry Button */
+        .entry-btn {
+            position: relative;
+            padding: 16px 48px;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            background: transparent;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+        .entry-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.5s ease;
+            z-index: -1;
+        }
+        .entry-btn:hover { color: var(--bg); }
+        .entry-btn:hover::before { width: 100%; }
+
+        /* Ambient particles */
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: floatUp 6s linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 0.4; }
+            100% { transform: translateY(-100vh) scale(0); opacity: 0; }
+        }
+
+        /* --- MAIN SITE STYLES --- */
+        .glass-card {
+            background: rgba(26, 26, 26, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(197, 160, 89, 0.1);
+        }
+
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .reveal-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .img-zoom { overflow: hidden; }
+        .img-zoom img { transition: transform 0.7s ease; }
+        .img-zoom:hover img { transform: scale(1.1); }
+
+        .nav-glass {
+            background: rgba(5, 5, 5, 0.6);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(197, 160, 89, 0.05);
+        }
+
+        .cta-luxury {
+            background: linear-gradient(135deg, var(--accent), var(--rose-gold));
+            color: var(--bg);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(197, 160, 89, 0.3);
+        }
+        .cta-luxury:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(197, 160, 89, 0.5);
+        }
+
+        .cta-outline {
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            transition: all 0.3s ease;
+        }
+        .cta-outline:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        /* WhatsApp Float */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 50;
+            background: #25D366;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+            animation: pulse-float 2s infinite;
+            transition: transform 0.3s ease;
+        }
+        .whatsapp-float:hover { transform: scale(1.1); }
+
+        @keyframes pulse-float {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .mobile-menu.open { transform: translateX(0); }
+    </style>
+</head>
+<body>
+
+    <!-- CINEMATIC ENTRY SCREEN -->
+    <div id="entry-screen">
+        <!-- Ambient Particles -->
+        <div class="particle" style="left: 10%; top: 90%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 30%; top: 80%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 60%; top: 95%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 80%; top: 85%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 50%; top: 100%; animation-delay: 3s;"></div>
+
+        <div class="text-center px-6">
+            <p class="entry-reveal entry-reveal-1 text-xs md:text-sm uppercase tracking-[0.4em] mb-6" style="color: var(--rose-gold);">Welcome to</p>
+            
+            <h1 class="entry-reveal entry-reveal-2 text-6xl md:text-9xl font-bold tracking-tight shimmer-luxury" style="line-height: 1;">Regzie</h1>
+            
+            <div class="gold-line mx-auto my-6"></div>
+            
+            <h2 class="entry-reveal entry-reveal-3 text-2xl md:text-4xl font-light tracking-[0.2em] uppercase" style="color: var(--fg);">Hair Empire</h2>
+            
+            <p class="entry-reveal entry-reveal-3 mt-4 text-xs md:text-sm tracking-widest" style="color: var(--fg-muted);">Luxury Extensions &bull; Expert Styling &bull; Flawless Transformations</p>
+
+            <div class="entry-reveal entry-reveal-4 mt-12">
+                <button id="enter-btn" class="entry-btn">Enter the Empire</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50 h-20 flex items-center justify-between px-6 md:px-12">
+        <a href="#" class="flex items-center gap-3">
+            <span class="text-2xl font-bold tracking-tight" style="color: var(--accent); font-family: 'Playfair Display', serif;">Regzie</span>
+            <span class="text-[10px] font-light tracking-[0.2em] uppercase hidden md:block" style="color: var(--fg-muted);">Hair Empire</span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-10 text-sm tracking-wide">
+            <a href="#shop" class="hover:text-[#C5A059] transition-colors duration-300">Shop</a>
+            <a href="#services" class="hover:text-[#C5A059] transition-colors duration-300">Services</a>
+            <a href="#gallery" class="hover:text-[#C5A059] transition-colors duration-300">Gallery</a>
+            <a href="#about" class="hover:text-[#C5A059] transition-colors duration-300">About</a>
+            <a href="https://wa.me/23481326732121?text=Hello%20Regzie!%20I'd%20like%20to%20book." class="cta-luxury px-6 py-2.5 rounded-sm text-xs uppercase tracking-widest">Book Now</a>
+        </div>
+
+        <button id="mobile-toggle" class="md:hidden" style="color: var(--accent);">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="mobile-menu fixed inset-y-0 right-0 w-80 z-[60] p-10 flex flex-col gap-8" style="background: var(--bg-alt); border-left: 1px solid var(--border);">
+        <button id="mobile-close" class="self-end" style="color: var(--accent);"><i data-lucide="x" class="w-6 h-6"></i></button>
+        <a href="#shop" class="text-2xl tracking-wide mobile-link" style="font-family: 'Playfair Display', serif;">Shop</a>
+        <a href="#services" class="text-2xl tracking-wide mobile-link" style="font-family: 'Playfair Display', serif;">Services</a>
+        <a href="#gallery" class="text-2xl tracking-wide mobile-link" style="font-family: 'Playfair Display', serif;">Gallery</a>
+        <a href="#about" class="text-2xl tracking-wide mobile-link" style="font-family: 'Playfair Display', serif;">About</a>
+        <a href="https://wa.me/23481326732121" class="cta-luxury mt-8 px-6 py-4 rounded-sm text-center text-sm uppercase tracking-widest">Book Now</a>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?q=80&w=1770&auto=format&fit=crop" alt="Luxury Hair Styling" class="w-full h-full object-cover opacity-30">
+            <div class="absolute inset-0" style="background: linear-gradient(to right, #050505 50%, transparent 100%);"></div>
+            <div class="absolute inset-0" style="background: linear-gradient(to top, #050505 10%, transparent 60%);"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-12 w-full">
+            <div class="max-w-2xl">
+                <p class="reveal-up text-xs md:text-sm uppercase tracking-[0.3em] mb-6" style="color: var(--rose-gold);">Welcome to the Empire</p>
+                <h1 class="reveal-up text-5xl md:text-7xl lg:text-8xl font-bold leading-[1.05] mb-8" style="transition-delay: 0.1s;">
+                    Crown Your <br><span class="shimmer-luxury">Beauty</span>
+                </h1>
+                <p class="reveal-up text-base md:text-lg font-light leading-relaxed mb-12" style="color: var(--fg-muted); transition-delay: 0.2s;">
+                    Your one-stop destination for luxury hair extensions, expert styling, and flawless transformations. Discover the hair you deserve.
+                </p>
+                <div class="reveal-up flex flex-wrap gap-5" style="transition-delay: 0.3s;">
+                    <a href="#shop" class="cta-luxury px-8 py-4 rounded-sm text-sm uppercase tracking-widest inline-block">Shop Collection</a>
+                    <a href="tel:081326732121" class="cta-outline px-8 py-4 rounded-sm text-sm uppercase tracking-widest inline-flex items-center gap-3">
+                        <i data-lucide="phone" class="w-4 h-4"></i> Call Us
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SHOP / PRODUCTS SECTION -->
+    <section id="shop" class="py-28 px-6 md:px-12 max-w-7xl mx-auto">
+        <div class="text-center mb-20">
+            <p class="reveal-up text-xs uppercase tracking-[0.3em] mb-4" style="color: var(--rose-gold);">Curated For You</p>
+            <h2 class="reveal-up text-4xl md:text-5xl font-bold" style="transition-delay: 0.1s;">The Collection</h2>
+            <div class="reveal-up w-16 h-[2px] mx-auto mt-6" style="background: var(--accent); transition-delay: 0.2s;"></div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- Product 1 -->
+            <div class="glass-card rounded-lg overflow-hidden reveal-up">
+                <div class="img-zoom h-80 relative">
+                    <img src="https://images.unsplash.com/photo-1616684000067-36952fde56ec?q=80&w=1587&auto=format&fit=crop" alt="Luxury Wigs" class="w-full h-full object-cover">
+                    <div class="absolute top-4 right-4 px-4 py-1.5 rounded-full text-[10px] uppercase tracking-widest font-semibold" style="background: var(--accent); color: var(--bg);">Bestseller</div>
+                </div>
+                <div class="p-8">
+                    <h3 class="text-2xl font-semibold mb-3">Luxury Wigs</h3>
+                    <p class="text-sm mb-6" style="color: var(--fg-muted);">Flawless, ready-to-wear wigs crafted from 100% virgin hair for a natural, undetectable finish.</p>
+                    <a href="https://wa.me/23481326732121?text=Hi%20Regzie!%20I'm%20interested%20in%20your%20Luxury%20Wigs" class="cta-outline px-6 py-2.5 rounded-sm text-xs uppercase tracking-widest inline-block">Inquire</a>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="glass-card rounded-lg overflow-hidden reveal-up" style="transition-delay: 0.15s;">
+                <div class="img-zoom h-80 relative">
+                    <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=1740&auto=format&fit=crop" alt="Hair Extensions" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-2xl font-semibold mb-3">Premium Extensions</h3>
+                    <p class="text-sm mb-6" style="color: var(--fg-muted);">From clip-ins to sew-ins, achieve length and volume with our top-tier virgin hair extensions.</p>
+                    <a href="https://wa.me/23481326732121?text=Hi%20Regzie!%20I'm%20interested%20in%20Premium%20Extensions" class="cta-outline px-6 py-2.5 rounded-sm text-xs uppercase tracking-widest inline-block">Inquire</a>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="glass-card rounded-lg overflow-hidden reveal-up" style="transition-delay: 0.3s;">
+                <div class="img-zoom h-80 relative">
+                    <img src="https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?q=80&w=1587&auto=format&fit=crop" alt="Hair Care" class="w-full h-full object-cover">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-2xl font-semibold mb-3">Hair Care Essentials</h3>
+                    <p class="text-sm mb-6" style="color: var(--fg-muted);">Maintain your crown with our curated selection of nourishing oils, shampoos, and styling products.</p>
+                    <a href="https://wa.me/23481326732121?text=Hi%20Regzie!%20I'm%20interested%20in%20Hair%20Care%20Essentials" class="cta-outline px-6 py-2.5 rounded-sm text-xs uppercase tracking-widest inline-block">Inquire</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section id="services" class="py-28 px-6 md:px-12 relative" style="background: var(--bg-alt);">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20">
+                <p class="reveal-up text-xs uppercase tracking-[0.3em] mb-4" style="color: var(--rose-gold);">The Experience</p>
+                <h2 class="reveal-up text-4xl md:text-5xl font-bold" style="transition-delay: 0.1s;">Our Services</h2>
+                <div class="reveal-up w-16 h-[2px] mx-auto mt-6" style="background: var(--accent); transition-delay: 0.2s;"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="glass-card p-10 rounded-lg text-center reveal-up">
+                    <div class="w-16 h-16 mx-auto mb-6 flex items-center justify-center rounded-full" style="background: rgba(197, 160, 89, 0.1); border: 1px solid var(--border);">
+                        <i data-lucide="scissors" class="w-7 h-7" style="color: var(--accent);"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3">Expert Styling</h3>
+                    <p class="text-sm mb-5" style="color: var(--fg-muted);">From sleek bobs to glamorous waves, our stylists bring your dream look to life.</p>
+                    <span class="text-sm font-semibold" style="color: var(--rose-gold);">Starting at $75</span>
+                </div>
+
+                <div class="glass-card p-10 rounded-lg text-center reveal-up" style="transition-delay: 0.15s;">
+                    <div class="w-16 h-16 mx-auto mb-6 flex items-center justify-center rounded-full" style="background: rgba(197, 160, 89, 0.1); border: 1px solid var(--border);">
+                        <i data-lucide="sparkles" class="w-7 h-7" style="color: var(--accent);"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3">Wig Installation</h3>
+                    <p class="text-sm mb-5" style="color: var(--fg-muted);">Flawless, melt-in installs that look natural and last. Walk out feeling confident.</p>
+                    <span class="text-sm font-semibold" style="color: var(--rose-gold);">Starting at $120</span>
+                </div>
+
+                <div class="glass-card p-10 rounded-lg text-center reveal-up" style="transition-delay: 0.3s;">
+                    <div class="w-16 h-16 mx-auto mb-6 flex items-center justify-center rounded-full" style="background: rgba(197, 160, 89, 0.1); border: 1px solid var(--border);">
+                        <i data-lucide="heart" class="w-7 h-7" style="color: var(--accent);"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3">Hair Treatments</h3>
+                    <p class="text-sm mb-5" style="color: var(--fg-muted);">Deep conditioning, protein treatments, and repair therapies for healthy, luscious hair.</p>
+                    <span class="text-sm font-semibold" style="color: var(--rose-gold);">Starting at $50</span>
+                </div>
+
+                <div class="glass-card p-10 rounded-lg text-center reveal-up" style="transition-delay: 0.45s;">
+                    <div class="w-16 h-16 mx-auto mb-6 flex items-center justify-center rounded-full" style="background: rgba(197, 160, 89, 0.1); border: 1px solid var(--border);">
+                        <i data-lucide="crown" class="w-7 h-7" style="color: var(--accent);"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3">Bridal Packages</h3>
+                    <p class="text-sm mb-5" style="color: var(--fg-muted);">Make your special day unforgettable with our bespoke bridal styling and trial sessions.</p>
+                    <span class="text-sm font-semibold" style="color: var(--rose-gold);">Custom Pricing</span>
+                </div>
+            </div>
+
+            <div class="text-center mt-16 reveal-up">
+                <a href="https://wa.me/23481326732121?text=Hi%20Regzie!%20I'd%20like%20to%20book%20an%20appointment." class="cta-luxury px-12 py-4 rounded-sm text-sm uppercase tracking-widest inline-block">Book Appointment</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY / TRANSFORMATIONS -->
+    <section id="gallery" class="py-28 px-6 md:px-12 max-w-7xl mx-auto">
+        <div class="text-center mb-20">
+            <p class="reveal-up text-xs uppercase tracking-[0.3em] mb-4" style="color: var(--rose-gold);">The Magic</p>
+            <h2 class="reveal-up text-4xl md:text-5xl font-bold" style="transition-delay: 0.1s;">Transformations</h2>
+            <div class="reveal-up w-16 h-[2px] mx-auto mt-6" style="background: var(--accent); transition-delay: 0.2s;"></div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="img-zoom col-span-2 row-span-2 rounded-lg overflow-hidden reveal-up" style="min-height: 400px;">
+                <img src="https://images.unsplash.com/photo-1534180477871-5d6cc81f3920?q=80&w=1707&auto=format&fit=crop" alt="Regzie Transformation" class="w-full h-full object-cover">
+            </div>
+            <div class="img-zoom rounded-lg overflow-hidden reveal-up" style="min-height: 190px; transition-delay: 0.1s;">
+                <img src="https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?q=80&w=1587&auto=format&fit=crop" alt="Styled Look" class="w-full h-full object-cover">
+            </div>
+            <div class="img-zoom rounded-lg overflow-hidden reveal-up" style="min-height: 190px; transition-delay: 0.2s;">
+                <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=1740&auto=format&fit=crop" alt="Salon Setup" class="w-full h-full object-cover">
+            </div>
+            <div class="img-zoom rounded-lg overflow-hidden reveal-up" style="min-height: 190px; transition-delay: 0.3s;">
+                <img src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?q=80&w=1587&auto=format&fit=crop" alt="Hair Detail" class="w-full h-full object-cover">
+            </div>
+            <div class="img-zoom rounded-lg overflow-hidden reveal-up" style="min-height: 190px; transition-delay: 0.4s;">
+                <img src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?q=80&w=1587&auto=format&fit=crop" alt="Happy Client" class="w-full h-full object-cover">
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT / STORY -->
+    <section id="about" class="py-28 px-6 md:px-12" style="background: var(--bg-alt);">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+            <div class="img-zoom rounded-lg overflow-hidden reveal-up" style="min-height: 500px;">
+                <img src="https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=1740&auto=format&fit=crop" alt="Salon Interior" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <p class="reveal-up text-xs uppercase tracking-[0.3em] mb-4" style="color: var(--rose-gold);">Our Story</p>
+                <h2 class="reveal-up text-4xl md:text-5xl font-bold mb-8" style="transition-delay: 0.1s;">Built On Passion & Perfection</h2>
+                <p class="reveal-up text-base font-light leading-relaxed mb-6" style="color: var(--fg-muted); transition-delay: 0.2s;">
+                    At Regzie Hair Empire, we believe that beautiful hair is not just about style—it's about confidence, empowerment, and self-expression. Founded with a vision to provide top-tier hair solutions, we have grown into a sanctuary where luxury meets expertise.
+                </p>
+                <p class="reveal-up text-base font-light leading-relaxed mb-10" style="color: var(--fg-muted); transition-delay: 0.3s;">
+                    Every extension we sell and every style we create is a testament to our commitment to quality. We source only the finest hair and continuously train in the latest techniques to ensure your transformation is nothing short of flawless.
+                </p>
+                <div class="reveal-up flex items-center gap-10" style="transition-delay: 0.4s;">
+                    <div>
+                        <h3 class="text-4xl font-bold" style="color: var(--accent);">500+</h3>
+                        <p class="text-xs uppercase tracking-wider mt-1" style="color: var(--fg-muted);">Happy Clients</p>
+                    </div>
+                    <div class="w-[1px] h-12" style="background: var(--border);"></div>
+                    <div>
+                        <h3 class="text-4xl font-bold" style="color: var(--accent);">100%</h3>
+                        <p class="text-xs uppercase tracking-wider mt-1" style="color: var(--fg-muted);">Virgin Hair</p>
+                    </div>
+                    <div class="w-[1px] h-12" style="background: var(--border);"></div>
+                    <div>
+                        <h3 class="text-4xl font-bold" style="color: var(--accent);">5★</h3>
+                        <p class="text-xs uppercase tracking-wider mt-1" style="color: var(--fg-muted);">Rated Service</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="py-28 px-6 md:px-12 max-w-7xl mx-auto">
+        <div class="text-center mb-20">
+            <p class="reveal-up text-xs uppercase tracking-[0.3em] mb-4" style="color: var(--rose-gold);">Love Letters</p>
+            <h2 class="reveal-up text-4xl md:text-5xl font-bold" style="transition-delay: 0.1s;">Client Voices</h2>
+            <div class="reveal-up w-16 h-[2px] mx-auto mt-6" style="background: var(--accent); transition-delay: 0.2s;"></div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="glass-card p-8 rounded-lg reveal-up">
+                <div class="flex mb-4">
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                </div>
+                <p class="text-sm font-light leading-relaxed mb-6" style="color: var(--fg-muted);">"The best wig installation I've ever had! The hair quality is unmatched, and the team made me feel like royalty. I won't go anywhere else."</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style="background: var(--accent); color: var(--bg);">CJ</div>
+                    <div>
+                        <p class="text-sm font-medium">Chioma J.</p>
+                        <p class="text-xs" style="color: var(--fg-muted);">Verified Client</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 rounded-lg reveal-up" style="transition-delay: 0.15s;">
+                <div class="flex mb-4">
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                </div>
+                <p class="text-sm font-light leading-relaxed mb-6" style="color: var(--fg-muted);">"I bought the extensions for my wedding, and they were absolutely stunning. Soft, tangle-free, and blended perfectly with my natural hair."</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style="background: var(--rose-gold); color: var(--bg);">AA</div>
+                    <div>
+                        <p class="text-sm font-medium">Adaeze A.</p>
+                        <p class="text-xs" style="color: var(--fg-muted);">Verified Buyer</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 rounded-lg reveal-up" style="transition-delay: 0.3s;">
+                <div class="flex mb-4">
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current" style="color: var(--accent);"></i>
+                </div>
+                <p class="text-sm font-light leading-relaxed mb-6" style="color: var(--fg-muted);">"Regzie's hair care products have completely transformed my hair routine. My hair has never felt so healthy and nourished. Highly recommend!"</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style="background: var(--accent); color: var(--bg);">FM</div>
+                    <div>
+                        <p class="text-sm font-medium">Fatima M.</p>
+                        <p class="text-xs" style="color: var(--fg-muted);">Verified Client</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT / CTA -->
+    <section class="py-28 px-6 md:px-12 text-center relative overflow-hidden" style="background: var(--bg-alt);">
+        <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(var(--accent) 1px, transparent 1px); background-size: 24px 24px;"></div>
+        <div class="relative z-10 max-w-3xl mx-auto">
+            <p class="reveal-up text-xs uppercase tracking-[0.3em] mb-4" style="color: var(--rose-gold);">Ready?</p>
+            <h2 class="reveal-up text-4xl md:text-6xl font-bold mb-8" style="transition-delay: 0.1s;">Let's Transform You</h2>
+            <p class="reveal-up text-lg font-light mb-12" style="color: var(--fg-muted); transition-delay: 0.2s;">
+                Book your appointment today or shop our luxury collection. Your crown awaits.
+            </p>
+            <div class="reveal-up flex flex-col sm:flex-row gap-5 justify-center" style="transition-delay: 0.3s;">
+                <a href="https://wa.me/23481326732121?text=Hi%20Regzie!%20I'd%20like%20to%20book%20an%20appointment." class="cta-luxury px-10 py-4 rounded-sm text-sm uppercase tracking-widest inline-flex items-center justify-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    Book via WhatsApp
+                </a>
+                <a href="tel:081326732121" class="cta-outline px-10 py-4 rounded-sm text-sm uppercase tracking-widest inline-flex items-center justify-center gap-3">
+                    <i data-lucide="phone" class="w-4 h-4"></i> Call Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-20 px-6 md:px-12" style="border-top: 1px solid var(--border);">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-12 items-start">
+            <div>
+                <h3 class="text-3xl font-bold mb-3" style="font-family: 'Playfair Display', serif; color: var(--accent);">Regzie Hair Empire</h3>
+                <p class="text-sm font-light leading-relaxed" style="color: var(--fg-muted);">Your one-stop destination for luxury hair extensions, expert styling, and flawless transformations.</p>
+            </div>
+            <div>
+                <h4 class="text-xs uppercase tracking-widest mb-6 font-semibold">Quick Links</h4>
+                <div class="flex flex-col gap-3">
+                    <a href="#shop" class="text-sm hover:text-[#C5A059] transition-colors" style="color: var(--fg-muted);">Shop Collection</a>
+                    <a href="#services" class="text-sm hover:text-[#C5A059] transition-colors" style="color: var(--fg-muted);">Services</a>
+                    <a href="#gallery" class="text-sm hover:text-[#C5A059] transition-colors" style="color: var(--fg-muted);">Gallery</a>
+                    <a href="#about" class="text-sm hover:text-[#C5A059] transition-colors" style="color: var(--fg-muted);">About Us</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-xs uppercase tracking-widest mb-6 font-semibold">Connect</h4>
+                <div class="flex gap-5 mb-6">
+                    <a href="https://instagram.com/regziehairempire" target="_blank" class="hover:text-[#C5A059] transition-colors" style="color: var(--fg-muted);"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                    <a href="https://tiktok.com/@regziehairempire" target="_blank" class="hover:text-[#C5A059] transition-colors" style="color: var(--fg-muted);"><i data-lucide="music" class="w-5 h-5"></i></a>
+                    <a href="https://wa.me/23481326732121" target="_blank" class="hover:text-[#C5A059] transition-colors" style="color: var(--fg-muted);"><i data-lucide="message-circle" class="w-5 h-5"></i></a>
+                </div>
+                <a href="tel:081326732121" class="text-sm hover:text-[#C5A059] transition-colors" style="color: var(--fg-muted);">081326732121</a>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-16 pt-8 text-center" style="border-top: 1px solid var(--border);">
+            <p class="text-xs tracking-wider" style="color: var(--fg-muted);">&copy; 2024 Regzie Hair Empire. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- WHATSAPP FLOATING BUTTON -->
+    <a href="https://wa.me/23481326732121?text=Hello%20Regzie%20Hair%20Empire!" target="_blank" class="whatsapp-float">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --- ENTRY SCREEN LOGIC ---
+        const entryScreen = document.getElementById('entry-screen');
+        const enterBtn = document.getElementById('enter-btn');
+        
+        // Block scrolling initially
+        document.body.style.overflow = 'hidden';
+
+        enterBtn.addEventListener('click', () => {
+            entryScreen.classList.add('exit');
+            // Restore scrolling with a slight delay to match the animation
+            setTimeout(() => {
+                document.body.style.overflow = 'auto';
+            }, 800);
+            
+            // Complete removal from DOM after animation
+            setTimeout(() => {
+                entryScreen.style.display = 'none';
+            }, 1500);
+        });
+
+        // --- MOBILE MENU LOGIC ---
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const mobileClose = document.getElementById('mobile-close');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileToggle.addEventListener('click', () => {
+            mobileMenu.classList.add('open');
+        });
+
+        mobileClose.addEventListener('click', () => {
+            mobileMenu.classList.remove('open');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+            });
+        });
+
+        // --- SCROLL REVEAL LOGIC ---
+        const revealElements = document.querySelectorAll('.reveal-up');
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -60px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        revealElements.forEach(el => {
+            observer.observe(el);
+        });
+
+        // --- NAVBAR SCROLL EFFECT ---
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.style.background = 'rgba(5, 5, 5, 0.95)';
+                nav.style.borderBottom = '1px solid rgba(197, 160, 89, 0.1)';
+            } else {
+                nav.style.background = 'rgba(5, 5, 5, 0.6)';
+                nav.style.borderBottom = '1px solid rgba(197, 160, 89, 0.05)';
+            }
+        });
+    </script>
+</body>
+</html>
